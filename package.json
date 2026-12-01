@@ -44,11 +44,13 @@
   },
   "scripts": {
     "postinstall": "npm run setup",
-    "setup": "gulp setup && gulp",
+    "setup": "gulp setup && npm run build",
     "start": "gulp",
+    "build": "gulp clean && gulp styles && gulp scripts",
     "styles": "gulp styles",
     "styles:test": "gulp styles:test",
     "scripts": "gulp scripts",
+    "test": "node --test tests/*.test.mjs",
     "prettier": "gulp prettier",
     "prettier:fix": "gulp prettier:fix",
     "clean": "gulp clean"

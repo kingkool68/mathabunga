@@ -1,0 +1,130 @@
+@use 'base/_imports.scss' as *;
+
+:root {
+	--mb-bg: #f1f5f9;
+	--mb-surface: #ffffff;
+	--mb-ink: #0f172a;
+	--mb-muted: #64748b;
+	--mb-border: #cbd5e1;
+	--mb-accent: #1e293b;
+	--mb-accent-hover: #334155;
+	--mb-highlight: #2563eb;
+	--mb-highlight-soft: #eff6ff;
+	--mb-radius: 10px;
+}
+
+body {
+	font-family: $system;
+	color: var(--mb-ink);
+	background-color: var(--mb-bg);
+	margin: 0;
+	min-height: 100vh;
+}
+
+.app-shell {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+
+.app-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.75rem 1.25rem;
+	background: var(--mb-accent);
+	color: #ffffff;
+	position: sticky;
+	top: 0;
+	z-index: 20;
+}
+
+.app-brand {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+}
+
+.app-logo {
+	display: block;
+	flex-shrink: 0;
+}
+
+.app-title {
+	font-size: 1.15rem;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+
+.app-nav {
+	display: flex;
+	gap: 0.375rem;
+}
+
+.app-nav-btn {
+	appearance: none;
+	border: 1px solid transparent;
+	background: transparent;
+	color: #cbd5e1;
+	font: inherit;
+	font-size: 0.9rem;
+	font-weight: 600;
+	padding: 0.45rem 0.9rem;
+	border-radius: 8px;
+	cursor: pointer;
+	transition:
+		background-color 0.15s ease,
+		color 0.15s ease;
+
+	&:hover {
+		color: #ffffff;
+		background: rgba(255, 255, 255, 0.1);
+	}
+
+	&.is-active {
+		background: #ffffff;
+		color: var(--mb-accent);
+	}
+}
+
+.app-main {
+	flex: 1;
+}
+
+.view-worksheets {
+	display: grid;
+	grid-template-columns: 300px minmax(0, 1fr);
+	min-height: calc(100vh - 58px);
+
+	@media (max-width: 960px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.view-placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 3rem 1.5rem;
+}
+
+.placeholder-card {
+	max-width: 480px;
+	background: var(--mb-surface);
+	border: 1px solid var(--mb-border);
+	border-radius: var(--mb-radius);
+	padding: 2rem;
+	text-align: center;
+
+	h1 {
+		margin: 0 0 0.75rem;
+		font-size: 1.5rem;
+	}
+
+	p {
+		margin: 0;
+		color: var(--mb-muted);
+		line-height: 1.55;
+	}
+}

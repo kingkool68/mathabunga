@@ -1,0 +1,51 @@
+@media print {
+	html,
+	body {
+		background: #ffffff !important;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+
+	.app-header,
+	.ws-sidebar,
+	.ws-stage-bar,
+	.view-placeholder {
+		display: none !important;
+	}
+
+	.app-shell,
+	.app-main,
+	.view-worksheets,
+	.ws-stage,
+	.ws-pages {
+		display: block !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		min-height: 0 !important;
+		overflow: visible !important;
+	}
+
+	.worksheet-page {
+		width: 100% !important;
+		height: 10.1in !important;
+		padding: 0 !important;
+		margin: 0 !important;
+		box-shadow: none !important;
+		border-radius: 0 !important;
+		break-after: page;
+		page-break-after: always;
+
+		&[data-paper='a4'] {
+			height: 274mm !important;
+		}
+
+		&:last-child {
+			break-after: auto;
+			page-break-after: auto;
+		}
+	}
+
+	mathabunga-problem .mp-answer {
+		color: #334155 !important;
+	}
+}

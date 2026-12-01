@@ -3,10 +3,8 @@
 @use 'base/_imports.scss';
 
 @use 'components/_reset.scss';
-@use 'components/_general.scss';
-@use 'components/_layout.scss';
-@use 'components/_page.scss';
+@use 'components/_app-shell.scss';
 @use 'components/_worksheet-options.scss';
-@use 'components/_problems.scss';
-
-@use 'components/mathabunga-problem.scss';
+@use 'components/_worksheet-page.scss';
+@use 'components/_mathabunga-problem.scss';
+@use 'components/_print.scss';

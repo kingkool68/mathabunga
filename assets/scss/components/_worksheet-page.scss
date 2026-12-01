@@ -1,0 +1,207 @@
+@use 'base/_imports.scss' as *;
+
+.ws-stage {
+	padding: 1.25rem;
+	overflow-x: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+}
+
+.ws-stage-bar {
+	width: 100%;
+	max-width: 8.5in;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.ws-summary {
+	font-size: 0.85rem;
+	font-weight: 500;
+	color: var(--mb-muted);
+}
+
+.ws-pages {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1.5rem;
+}
+
+.worksheet-page {
+	box-sizing: border-box;
+	background: $white;
+	color: $black;
+	width: 8.5in;
+	height: 11in;
+	padding: 0.45in 0.5in;
+	box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+	border-radius: 3px;
+	display: flex;
+	flex-direction: column;
+
+	&[data-paper='a4'] {
+		width: 210mm;
+		height: 297mm;
+		padding: 12mm 14mm;
+	}
+}
+
+.ws-page-header {
+	flex-shrink: 0;
+	margin-bottom: 0.2in;
+	padding-bottom: 0.1in;
+	border-bottom: 2px solid #000;
+}
+
+.ws-page-header-cont {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	border-bottom-width: 1px;
+}
+
+.ws-page-title-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 1rem;
+}
+
+.ws-page-title {
+	margin: 0;
+	font-size: 1.15rem;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+
+.ws-page-meta {
+	font-size: 0.85rem;
+	color: #475569;
+}
+
+.ws-student-fields {
+	display: flex;
+	gap: 0.3in;
+	margin-top: 0.14in;
+	font-size: 0.9rem;
+	font-weight: 500;
+}
+
+.ws-field {
+	display: flex;
+	align-items: flex-end;
+	gap: 0.08in;
+	white-space: nowrap;
+}
+
+.ws-field-name {
+	flex: 2;
+}
+
+.ws-field-date {
+	flex: 1.2;
+}
+
+.ws-field-score {
+	flex: 1;
+}
+
+.ws-line {
+	flex: 1;
+	border-bottom: 1.5px solid #000;
+	min-width: 0.6in;
+	height: 0.9em;
+}
+
+.ws-grid {
+	flex: 1;
+	display: grid;
+	grid-template-columns: repeat(var(--ws-cols, 5), minmax(0, 1fr));
+	grid-template-rows: repeat(var(--ws-rows, 5), minmax(0, 1fr));
+	gap: 0.12in 0.16in;
+	align-items: center;
+	justify-items: center;
+}
+
+.ws-cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+}
+
+.ws-page-footer {
+	flex-shrink: 0;
+	display: flex;
+	justify-content: space-between;
+	margin-top: 0.12in;
+	padding-top: 0.06in;
+	border-top: 1px solid #cbd5e1;
+	font-size: 0.72rem;
+	color: #64748b;
+}
+
+// Density-specific typography and spacing inside each worksheet page
+.worksheet-page[data-layout='vertical'] {
+	&[data-density='large'] {
+		--mp-size: 2.15rem;
+		--mp-width: 4.2ch;
+		--mp-answer-h: 1.35em;
+	}
+
+	&[data-density='standard'] {
+		--mp-size: 1.75rem;
+		--mp-width: 4ch;
+		--mp-answer-h: 1.3em;
+	}
+
+	&[data-density='compact'] {
+		--mp-size: 1.25rem;
+		--mp-width: 3.8ch;
+		--mp-answer-h: 1.15em;
+		.ws-grid {
+			gap: 0.08in 0.12in;
+		}
+	}
+
+	&[data-density='drill'] {
+		--mp-size: 0.92rem;
+		--mp-width: 3.5ch;
+		--mp-answer-h: 1.05em;
+		.ws-grid {
+			gap: 0.04in 0.06in;
+		}
+	}
+}
+
+.worksheet-page[data-layout='horizontal'] {
+	&[data-density='large'] {
+		--mp-size: 1.6rem;
+		--mp-blank-w: 3ch;
+	}
+
+	&[data-density='standard'] {
+		--mp-size: 1.2rem;
+		--mp-blank-w: 2.8ch;
+	}
+
+	&[data-density='compact'] {
+		--mp-size: 0.98rem;
+		--mp-blank-w: 2.6ch;
+		.ws-grid {
+			gap: 0.06in 0.1in;
+		}
+	}
+
+	&[data-density='drill'] {
+		--mp-size: 0.82rem;
+		--mp-blank-w: 2.4ch;
+		.ws-grid {
+			gap: 0.02in 0.08in;
+		}
+	}
+}

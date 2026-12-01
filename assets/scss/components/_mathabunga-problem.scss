@@ -1,79 +1,73 @@
-@use "base/_imports.scss" as *;
+@use 'base/_imports.scss' as *;
 
-.worksheet-grid {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 40px;
-
-	&.is-horizontal {
-		grid-template-columns: repeat(2, 1fr); // Wider problems need more room
-	}
-}
-
-// Target the component based on the attribute
 mathabunga-problem {
+	display: inline-block;
+	color: $black;
 
-	.mathabunga-problem-inner {
+	.mp-inner {
+		font-family: $mono-font;
+		font-size: var(--mp-size, 1.75rem);
+		font-variant-numeric: tabular-nums;
+		line-height: 1.15;
+		color: $black;
+	}
+
+	/* --- Vertical Layout --- */
+	.mp-vertical {
 		display: inline-flex;
-		font-family: 'Courier New', Courier, monospace;
-		font-size: 2.8rem;
-		margin: 30px;
-		color: #000;
+		flex-direction: column;
+		align-items: flex-end;
+		min-width: var(--mp-width, 4ch);
 	}
 
-	/* --- VERTICAL LAYOUT (Default) --- */
-	& {
-		.mathabunga-problem-inner {
-			flex-direction: column;
-			align-items: flex-end;
-			width: 100px;
-		}
-
-		.mathabunga-bottom {
-			border-bottom: 4px solid #000;
-			width: 100%;
-			text-align: right;
-			position: relative;
-			padding-bottom: 5px;
-			min-width: 80px;
-		}
-
-		.mathabunga-operator {
-			position: absolute;
-			left: 0;
-			bottom: 5px;
-			font-weight: bold;
-		}
-
-		.mathabunga-answer-space {
-			height: 60px;
-		}
+	.mp-top {
+		padding-right: 0.1ch;
 	}
 
-	/* --- HORIZONTAL LAYOUT --- */
-	&[layout="horizontal"] {
-		.mathabunga-problem-inner {
-			flex-direction: row;
-			align-items: center; // Align numbers and operator in a line
-			width: auto;
-			gap: 15px;
-		}
+	.mp-bottom {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.35ch;
+		width: 100%;
+		border-bottom: 2.5px solid $black;
+		padding-bottom: 0.12em;
+		padding-right: 0.1ch;
+	}
 
-		.mathabunga-bottom {
-			border-bottom: none; // No line under the number in horizontal mode
-			width: auto;
-			min-width: 0;
-		}
+	.mp-operator {
+		font-weight: 700;
+	}
 
-		.mathabunga-operator {
-			position: static; // Put it back in the flex flow
-			margin-right: 5px;
-		}
+	.mp-answer-space {
+		min-height: var(--mp-answer-h, 1.25em);
+		padding-top: 0.15em;
+		padding-right: 0.1ch;
+		text-align: right;
+		width: 100%;
+	}
 
-		.mathabunga-answer-space {
-			width: 80px;
-			height: auto;
-			border-bottom: 4px solid #000; // The line moves under the answer area
-		}
+	/* --- Horizontal Layout --- */
+	.mp-horizontal {
+		display: inline-flex;
+		flex-direction: row;
+		align-items: baseline;
+		gap: 0.35ch;
+		white-space: nowrap;
+	}
+
+	.mp-answer-line {
+		display: inline-flex;
+		align-items: baseline;
+		justify-content: center;
+		min-width: var(--mp-blank-w, 2.8ch);
+		border-bottom: 2px solid $black;
+		padding: 0 0.15ch;
+		line-height: 1.1;
+	}
+
+	.mp-answer {
+		color: #2563eb;
+		font-weight: 700;
 	}
 }

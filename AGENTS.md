@@ -17,11 +17,10 @@ Read the relevant doc before designing or implementing changes:
 - [Brand & Mascots](docs/brand.md) — Mascot personalities, SVG/audio strategy, and competitor references.
 - [Roadmap](docs/roadmap.md) — Phased delivery milestones (Phases 1–4).
 
-## Current Dev Commands (`app/public/`)
+## Dev Commands (`app/public/`)
 
-- `npm start` — Run default Gulp watch/build task (`gulp`).
-- `npm run styles` / `npm run scripts` — Build SCSS and JS assets.
+- `npm start` — Run Gulp watch/build task (`gulp`).
+- `npm run build` — Clean and compile SCSS (`assets/css/mathabunga.min.css`) and JS (`assets/js/app.js`).
+- `npm test` — Run unit tests (`node --test tests/*.test.mjs`).
 - `npm run prettier` / `npm run prettier:fix` — Check or fix formatting.
 - `npm run clean` — Clean built assets.
-
-> Note: `app/public/` currently contains an earlier PHP + Twig + Gulp prototype. Check [docs/architecture.md](docs/architecture.md) for the transition plan to a static offline PWA.

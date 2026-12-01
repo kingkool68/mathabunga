@@ -1,44 +1,199 @@
-@use "base/_imports.scss" as *;
+@use 'base/_imports.scss' as *;
 
-.worksheet-options {
-	padding: rem(32px);
+.ws-sidebar {
+	background: var(--mb-surface);
+	border-right: 1px solid var(--mb-border);
+	padding: 1.25rem;
+	overflow-y: auto;
 
-	fieldset {
-		padding: rem(8px) 0;
+	@media (max-width: 960px) {
+		border-right: none;
+		border-bottom: 1px solid var(--mb-border);
+	}
+}
+
+.ws-form {
+	display: flex;
+	flex-direction: column;
+	gap: 1.15rem;
+}
+
+.ws-group {
+	border: none;
+	margin: 0;
+	padding: 0 0 1rem;
+	border-bottom: 1px solid #e2e8f0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+
+	&:last-of-type {
+		border-bottom: none;
+		padding-bottom: 0;
+	}
+}
+
+.ws-legend {
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--mb-muted);
+	margin-bottom: 0.25rem;
+}
+
+.ws-op-grid,
+.ws-radio-row {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 0.5rem;
+}
+
+.ws-chip {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 0.5rem 0.65rem;
+	border: 1px solid var(--mb-border);
+	border-radius: 8px;
+	font-size: 0.9rem;
+	font-weight: 500;
+	cursor: pointer;
+	user-select: none;
+	background: var(--mb-surface);
+	transition:
+		border-color 0.12s ease,
+		background-color 0.12s ease;
+
+	&:has(input:checked) {
+		border-color: var(--mb-highlight);
+		background: var(--mb-highlight-soft);
+		color: #1e40af;
 	}
 
-	legend {
-		text-transform: uppercase;
-		font-weight: 700;
-		font-size: rem(12px);
+	input {
+		margin: 0;
+		accent-color: var(--mb-highlight);
 	}
+}
 
-	label {
-		display: block;
-		margin-bottom: rem(4px);
-	}
+.ws-range-row {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: end;
+	gap: 0.5rem;
+}
 
+.ws-range-sep {
+	color: var(--mb-muted);
+	font-size: 0.85rem;
+	padding-bottom: 0.5rem;
+}
+
+.ws-input-label {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	font-size: 0.85rem;
+	font-weight: 500;
+	color: var(--mb-ink);
+
+	input,
 	select {
-		display: block;
-		// width: 100%;
-	}
-
-	.field {
-		padding: 0 rem(8px) rem(16px);
-	}
-
-	.group {
-		display: flex;
-		gap: rem(16px);
-	}
-
-	.small-input {
-		width: 6ch;
-	}
-
-	.submit {
-		display: block;
-		margin: rem(16px) 0;
 		width: 100%;
+		box-sizing: border-box;
+		padding: 0.45rem 0.6rem;
+		border: 1px solid var(--mb-border);
+		border-radius: 8px;
+		font: inherit;
+		font-size: 0.95rem;
+		background: var(--mb-surface);
+		color: var(--mb-ink);
+	}
+}
+
+.ws-help {
+	margin: 0;
+	font-size: 0.78rem;
+	line-height: 1.4;
+	color: var(--mb-muted);
+}
+
+.ws-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+
+.ws-preset-btn {
+	appearance: none;
+	border: 1px solid var(--mb-border);
+	background: #f8fafc;
+	color: var(--mb-ink);
+	font: inherit;
+	font-size: 0.8rem;
+	font-weight: 600;
+	padding: 0.3rem 0.6rem;
+	border-radius: 6px;
+	cursor: pointer;
+
+	&:hover {
+		border-color: var(--mb-highlight);
+		background: var(--mb-highlight-soft);
+		color: #1e40af;
+	}
+}
+
+.ws-toggle {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.875rem;
+	cursor: pointer;
+
+	input {
+		margin: 0;
+		accent-color: var(--mb-highlight);
+	}
+}
+
+.ws-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding-top: 0.25rem;
+}
+
+.btn {
+	appearance: none;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	padding: 0.65rem 1rem;
+	font: inherit;
+	font-size: 0.95rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease;
+}
+
+.btn-primary {
+	background: var(--mb-highlight);
+	color: #ffffff;
+
+	&:hover {
+		background: #1d4ed8;
+	}
+}
+
+.btn-secondary {
+	background: var(--mb-surface);
+	color: var(--mb-ink);
+	border-color: var(--mb-border);
+
+	&:hover {
+		background: #f8fafc;
+		border-color: #94a3b8;
 	}
 }

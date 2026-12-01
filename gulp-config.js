@@ -21,14 +21,17 @@ module.exports = {
 
 	// Watch files paths.
 	styleWatchFiles: ['./assets/scss/**/*.scss'], // *.scss files to watch changes and recompile
-	scriptWatchFiles: ['./assets/js/**/*.src.js'], // *.src.js files to watch changes and recompile
+	scriptWatchFiles: [
+		'./assets/js/**/*.src.js',
+		'./assets/js/modules/**/*.{js,mjs}',
+		'./assets/js/components/**/*.{js,mjs}',
+	], // Source JS files to watch and recompile
 
 	filesToClean: [
 		'./assets/css/',
-		'./assets/js/**/*.js',
-		'./assets/js/**/*.map',
-		'!./assets/js/',
-		'!./assets/js/**/*.src.js',
+		'./assets/js/*.js',
+		'./assets/js/*.map',
+		'!./assets/js/*.src.js',
 	],
 
 	// Browsers you care about for autoprefixing. Browserlist https://github.com/browserslist/browserslist

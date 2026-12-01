@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Mathabunga — Printable Math Worksheets &amp; Flash Cards</title>
+		<meta
+			name="description"
+			content="Offline-ready math fact worksheets and flash cards for elementary school kids and parents."
+		/>
+		<meta name="theme-color" content="#1e293b" />
+		<link rel="manifest" href="./manifest.webmanifest" />
+		<link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+		<link rel="stylesheet" href="./assets/css/mathabunga.min.css" />
+	</head>
+	<body>
+		<div class="app-shell">
+			<header class="app-header">
+				<div class="app-brand">
+					<img
+						src="./assets/icons/icon.svg"
+						alt=""
+						class="app-logo"
+						width="32"
+						height="32"
+					/>
+					<span class="app-title">Mathabunga</span>
+				</div>
+
+				<nav class="app-nav" role="tablist" aria-label="App modes">
+					<button
+						type="button"
+						class="app-nav-btn is-active"
+						role="tab"
+						aria-selected="true"
+						data-view-target="worksheets"
+					>
+						Worksheets
+					</button>
+					<button
+						type="button"
+						class="app-nav-btn"
+						role="tab"
+						aria-selected="false"
+						data-view-target="flashcards"
+					>
+						Flash Cards
+					</button>
+				</nav>
+			</header>
+
+			<main class="app-main">
+				<section
+					class="view-worksheets"
+					data-view-panel="worksheets"
+					aria-label="Printable Worksheet Builder"
+				>
+					<aside class="ws-sidebar" aria-label="Worksheet options">
+						<form id="worksheet-form" class="ws-form">
+							<fieldset class="ws-group">
+								<legend class="ws-legend">Operations</legend>
+								<div class="ws-op-grid">
+									<label class="ws-chip">
+										<input
+											type="checkbox"
+											name="operations"
+											value="addition"
+											checked
+										/>
+										<span>+ Add</span>
+									</label>
+									<label class="ws-chip">
+										<input
+											type="checkbox"
+											name="operations"
+											value="subtraction"
+										/>
+										<span>− Subtract</span>
+									</label>
+									<label class="ws-chip">
+										<input
+											type="checkbox"
+											name="operations"
+											value="multiplication"
+										/>
+										<span>× Multiply</span>
+									</label>
+									<label class="ws-chip">
+										<input
+											type="checkbox"
+											name="operations"
+											value="division"
+										/>
+										<span>÷ Divide</span>
+									</label>
+								</div>
+								<label
+									id="ws-negatives-row"
+									class="ws-toggle"
+									hidden
+								>
+									<input
+										type="checkbox"
+										name="allowNegatives"
+									/>
+									<span>Allow negative subtraction answers</span>
+								</label>
+							</fieldset>
+
+							<fieldset class="ws-group">
+								<legend class="ws-legend">Number Range</legend>
+								<div class="ws-range-row">
+									<label class="ws-input-label">
+										<span>Min</span>
+										<input
+											type="number"
+											name="min"
+											min="0"
+											max="999"
+											value="0"
+										/>
+									</label>
+									<span class="ws-range-sep">to</span>
+									<label class="ws-input-label">
+										<span>Max</span>
+										<input
+											type="number"
+											name="max"
+											min="0"
+											max="999"
+											value="12"
+										/>
+									</label>
+								</div>
+								<p class="ws-help">
+									Division uses min–max as factors &amp; quotients (whole numbers only).
+								</p>
+							</fieldset>
+
+							<fieldset class="ws-group">
+								<legend class="ws-legend">Problems</legend>
+								<label class="ws-input-label">
+									<span>Count</span>
+									<input
+										type="number"
+										name="count"
+										min="1"
+										max="500"
+										value="25"
+									/>
+								</label>
+								<div class="ws-presets">
+									<button
+										type="button"
+										class="ws-preset-btn"
+										data-count-preset="16"
+									>
+										16
+									</button>
+									<button
+										type="button"
+										class="ws-preset-btn"
+										data-count-preset="25"
+									>
+										25
+									</button>
+									<button
+										type="button"
+										class="ws-preset-btn"
+										data-count-preset="40"
+									>
+										40
+									</button>
+									<button
+										type="button"
+										class="ws-preset-btn"
+										data-count-preset="50"
+									>
+										50
+									</button>
+									<button
+										type="button"
+										class="ws-preset-btn"
+										data-count-preset="100"
+									>
+										100
+									</button>
+								</div>
+							</fieldset>
+
+							<fieldset class="ws-group">
+								<legend class="ws-legend">Layout &amp; Print</legend>
+								<div class="ws-radio-row">
+									<label class="ws-chip">
+										<input
+											type="radio"
+											name="layout"
+											value="vertical"
+											checked
+										/>
+										<span>Vertical</span>
+									</label>
+									<label class="ws-chip">
+										<input
+											type="radio"
+											name="layout"
+											value="horizontal"
+										/>
+										<span>Horizontal</span>
+									</label>
+								</div>
+
+								<label class="ws-input-label">
+									<span>Page density</span>
+									<select id="ws-density" name="density"></select>
+								</label>
+
+								<label class="ws-input-label">
+									<span>Paper size</span>
+									<select name="paper">
+										<option value="letter" selected>
+											US Letter (8.5 × 11 in)
+										</option>
+										<option value="a4">
+											A4 (210 × 297 mm)
+										</option>
+									</select>
+								</label>
+
+								<label class="ws-toggle">
+									<input
+										type="checkbox"
+										name="showHeader"
+										checked
+									/>
+									<span>Include Name / Date / Score header</span>
+								</label>
+
+								<label class="ws-toggle">
+									<input
+										type="checkbox"
+										name="answerKey"
+										checked
+									/>
+									<span>Include printable answer key</span>
+								</label>
+							</fieldset>
+
+							<div class="ws-actions">
+								<button
+									type="button"
+									id="ws-shuffle"
+									class="btn btn-secondary"
+								>
+									Shuffle New Problems
+								</button>
+								<button
+									type="button"
+									id="ws-print"
+									class="btn btn-primary"
+								>
+									Print Worksheet
+								</button>
+							</div>
+						</form>
+					</aside>
+
+					<div class="ws-stage">
+						<div class="ws-stage-bar">
+							<span id="worksheet-summary" class="ws-summary"></span>
+						</div>
+						<mathabunga-worksheet
+							id="worksheet-preview"
+						></mathabunga-worksheet>
+					</div>
+				</section>
+
+				<section
+					class="view-placeholder"
+					data-view-panel="flashcards"
+					hidden
+					aria-label="Online Flash Cards"
+				>
+					<div class="placeholder-card">
+						<h1>Online Flash Cards</h1>
+						<p>
+							Coming in Phase 2 — continuous math flash cards with keyboard,
+							on-screen number pad, timer &amp; problem-count modes, and local
+							stats tracking.
+						</p>
+					</div>
+				</section>
+			</main>
+		</div>
+
+		<script src="./assets/js/app.js" defer></script>
+	</body>
+</html>

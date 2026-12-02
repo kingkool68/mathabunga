@@ -1,0 +1,166 @@
+@use 'base/_imports.scss' as *;
+
+mathabunga-mascots {
+	display: block;
+}
+
+.mascot-stage {
+	position: relative;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	gap: 0.75rem;
+	min-height: 82px;
+	padding-top: 0.5rem;
+}
+
+.mascot-bubble {
+	position: absolute;
+	top: -0.35rem;
+	left: 50%;
+	transform: translateX(-50%);
+	background: #fef08a;
+	color: #713f12;
+	border: 2px solid #ca8a04;
+	border-radius: 999px;
+	padding: 0.15rem 0.65rem;
+	font-size: 0.78rem;
+	font-weight: 800;
+	letter-spacing: 0.03em;
+	white-space: nowrap;
+	box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+	z-index: 2;
+}
+
+.mascot-svg {
+	display: block;
+	transform-origin: center bottom;
+}
+
+/* Idle gentle life */
+.mascot-stage[data-mood='idle'] {
+	.mascot-caveman {
+		animation: mb-breathe 2.8s ease-in-out infinite;
+	}
+
+	.dino-tail {
+		transform-origin: 72px 75px;
+		animation: mb-tail-wag 2.2s ease-in-out infinite;
+	}
+}
+
+/* Correct bounce */
+.mascot-stage[data-mood='correct'].is-pulsing {
+	.mascot-caveman {
+		animation: mb-hop 0.42s ease-out;
+	}
+
+	.mascot-dino {
+		animation: mb-hop 0.42s 0.06s ease-out;
+	}
+}
+
+/* Wild Animal-from-the-Muppets streak celebration */
+.mascot-stage[data-mood='streak'].is-pulsing {
+	.mascot-bubble {
+		background: #fed7aa;
+		border-color: #ea580c;
+		color: #9a3412;
+	}
+
+	.mascot-caveman {
+		animation: mb-wild 0.22s ease-in-out 4;
+	}
+
+	.mascot-dino {
+		animation: mb-hop 0.32s ease-in-out 3;
+	}
+}
+
+/* Comical wrong-answer wobble */
+.mascot-stage[data-mood='wrong'].is-pulsing {
+	.mascot-bubble {
+		background: #fee2e2;
+		border-color: #dc2626;
+		color: #991b1b;
+	}
+
+	.mascot-caveman,
+	.mascot-dino {
+		animation: mb-wobble 0.48s ease-in-out;
+	}
+}
+
+/* Session complete dance */
+.mascot-stage[data-mood='celebrate'] {
+	.mascot-caveman {
+		animation: mb-wild 0.36s ease-in-out infinite;
+	}
+
+	.mascot-dino {
+		animation: mb-hop 0.55s ease-in-out infinite;
+	}
+}
+
+@keyframes mb-breathe {
+	0%,
+	100% {
+		transform: translateY(0) scaleY(1);
+	}
+	50% {
+		transform: translateY(-2px) scaleY(1.02);
+	}
+}
+
+@keyframes mb-tail-wag {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	50% {
+		transform: rotate(9deg);
+	}
+}
+
+@keyframes mb-hop {
+	0%,
+	100% {
+		transform: translateY(0) scale(1);
+	}
+	45% {
+		transform: translateY(-14px) scale(1.06);
+	}
+}
+
+@keyframes mb-wild {
+	0%,
+	100% {
+		transform: translateY(0) rotate(0deg) scale(1);
+	}
+	25% {
+		transform: translateY(-10px) rotate(-10deg) scale(1.08);
+	}
+	75% {
+		transform: translateY(-10px) rotate(10deg) scale(1.08);
+	}
+}
+
+@keyframes mb-wobble {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	25% {
+		transform: rotate(-8deg);
+	}
+	75% {
+		transform: rotate(8deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mascot-stage,
+	.mascot-stage * {
+		animation: none !important;
+	}
+}

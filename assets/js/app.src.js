@@ -3,6 +3,7 @@ import {
 	getIdealDensity,
 	WORKSHEET_PRESETS,
 } from './modules/math-engine.mjs';
+import { soundEngine } from './modules/sound-engine.mjs';
 import './components/mathabunga-problem.mjs';
 import './components/mathabunga-worksheet.mjs';
 import './components/mathabunga-flashcards.mjs';
@@ -271,8 +272,67 @@ function registerServiceWorker() {
 	}
 }
 
+function initHeaderControls() {
+	const muteBtn = document.getElementById('app-mute-btn');
+	const installBtn = document.getElementById('app-install-btn');
+	const offlineBadge = document.getElementById('app-offline-badge');
+
+	if (muteBtn) {
+		const syncMuteUI = () => {
+			const muted = soundEngine.isMuted();
+			muteBtn.textContent = muted ? '🔇' : '🔊';
+			muteBtn.setAttribute('aria-pressed', String(muted));
+			muteBtn.setAttribute(
+				'aria-label',
+				muted ? 'Unmute mascot sounds' : 'Mute mascot sounds'
+			);
+		};
+		syncMuteUI();
+		muteBtn.addEventListener('click', () => {
+			soundEngine.toggleMute();
+			syncMuteUI();
+		});
+	}
+
+	if (offlineBadge) {
+		const syncOnline = () => {
+			offlineBadge.hidden = navigator.onLine !== false;
+		};
+		syncOnline();
+		window.addEventListener('online', syncOnline);
+		window.addEventListener('offline', syncOnline);
+	}
+
+	if (installBtn) {
+		let deferredPrompt = null;
+		window.addEventListener('beforeinstallprompt', (event) => {
+			event.preventDefault();
+			deferredPrompt = event;
+			installBtn.hidden = false;
+		});
+		installBtn.addEventListener('click', async () => {
+			if (!deferredPrompt) {
+				return;
+			}
+			deferredPrompt.prompt();
+			try {
+				await deferredPrompt.userChoice;
+			} catch {
+				// ignore
+			}
+			deferredPrompt = null;
+			installBtn.hidden = true;
+		});
+		window.addEventListener('appinstalled', () => {
+			deferredPrompt = null;
+			installBtn.hidden = true;
+		});
+	}
+}
+
 document.addEventListener('DOMContentLoaded', () => {
 	initNavigation();
+	initHeaderControls();
 	initWorksheetBuilder();
 	registerServiceWorker();
 });

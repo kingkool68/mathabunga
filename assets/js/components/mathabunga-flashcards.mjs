@@ -11,7 +11,9 @@ import {
 	problemToSpeechText,
 	VoiceController,
 } from '../modules/voice-engine.mjs';
+import { soundEngine } from '../modules/sound-engine.mjs';
 import './mathabunga-numpad.mjs';
+import './mathabunga-mascots.mjs';
 
 const FC_STORAGE_KEY = 'mathabunga:flashcard-options:v1';
 
@@ -240,6 +242,8 @@ export class MathabungaFlashcards extends HTMLElement {
 			this.options.inputMode === 'voice' ||
 			this.options.inputMode === 'audio';
 
+		soundEngine.setDucked(this.options.inputMode === 'audio');
+
 		if (useVoice) {
 			await this.voice.start({
 				acquireWakeLock: this.options.inputMode === 'audio',
@@ -347,6 +351,24 @@ export class MathabungaFlashcards extends HTMLElement {
 
 		this.locked = true;
 		this._showCardFeedback(isCorrect, problem.answer);
+
+		const mascots = this.querySelector('[data-fc-mascots]');
+		if (isCorrect) {
+			const isMilestone = this.streak > 0 && this.streak % 5 === 0;
+			if (mascots) {
+				mascots.react(isMilestone ? 'streak' : 'correct');
+			}
+			if (isMilestone) {
+				soundEngine.playStreak();
+			} else {
+				soundEngine.playCorrect(this.streak);
+			}
+		} else {
+			if (mascots) {
+				mascots.react('wrong');
+			}
+			soundEngine.playWrong();
+		}
 
 		if (this.options.inputMode === 'audio') {
 			const spokenFeedback = isCorrect
@@ -467,11 +489,13 @@ export class MathabungaFlashcards extends HTMLElement {
 		}
 		this._clearTimers();
 		this.voice.stop();
+		soundEngine.setDucked(false);
 		const totalMs = Math.round(performance.now() - this.sessionStartMs);
 		this.lastSummary = summarizeSession(this.attempts, totalMs);
 		this.phase = 'summary';
 
 		if (this.attempts.length > 0) {
+			soundEngine.playComplete(this.lastSummary.accuracy);
 			await this.store.recordSession(
 				this.activeProfileId,
 				{
@@ -1023,6 +1047,8 @@ export class MathabungaFlashcards extends HTMLElement {
 						: ''
 				}
 
+				<mathabunga-mascots data-fc-mascots></mathabunga-mascots>
+
 				<div class="fc-stage-card ${isPureAudio ? 'is-audio-card' : ''}" data-fc-card>
 					<div class="fc-equation" data-fc-equation></div>
 					<div class="fc-answer-box" data-fc-input aria-live="polite">&nbsp;</div>
@@ -1122,6 +1148,7 @@ export class MathabungaFlashcards extends HTMLElement {
 		this.innerHTML = `
 			<div class="fc-summary-shell">
 				<div class="fc-card fc-summary-card">
+					<mathabunga-mascots data-fc-summary-mascots></mathabunga-mascots>
 					<h1 class="fc-summary-title">Session Complete!</h1>
 					<div class="fc-summary-grid">
 						<div class="fc-metric">
@@ -1168,6 +1195,11 @@ export class MathabungaFlashcards extends HTMLElement {
 		const againBtn = this.querySelector('[data-fc-again]');
 		const retryBtn = this.querySelector('[data-fc-retry-missed]');
 		const setupBtn = this.querySelector('[data-fc-setup]');
+		const summaryMascots = this.querySelector('[data-fc-summary-mascots]');
+
+		if (summaryMascots && s.total > 0) {
+			summaryMascots.react('celebrate');
+		}
 
 		if (againBtn) {
 			againBtn.addEventListener('click', () => this.startSession());

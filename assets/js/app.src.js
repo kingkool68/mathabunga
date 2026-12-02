@@ -77,6 +77,12 @@ function initNavigation() {
 				const match = panel.getAttribute('data-view-panel') === target;
 				panel.hidden = !match;
 			});
+			if (target !== 'flashcards') {
+				const fc = document.querySelector('mathabunga-flashcards');
+				if (fc && typeof fc.voice?.stop === 'function') {
+					fc.voice.stop();
+				}
+			}
 		});
 	});
 }

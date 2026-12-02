@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mathabunga-v2';
+const CACHE_NAME = 'mathabunga-v3';
 
 const APP_SHELL = [
 	'./',

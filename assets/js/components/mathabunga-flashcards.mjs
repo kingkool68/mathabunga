@@ -4,6 +4,13 @@ import {
 	StatsStore,
 	summarizeSession,
 } from '../modules/stats-store.mjs';
+import {
+	getVoiceCapabilities,
+	parseSpokenNumber,
+	parseVoiceCommand,
+	problemToSpeechText,
+	VoiceController,
+} from '../modules/voice-engine.mjs';
 import './mathabunga-numpad.mjs';
 
 const FC_STORAGE_KEY = 'mathabunga:flashcard-options:v1';
@@ -14,6 +21,7 @@ const DEFAULT_FC_OPTIONS = {
 	max: 12,
 	allowNegatives: false,
 	mode: 'timer', // 'timer' | 'count'
+	inputMode: 'keyboard', // 'keyboard' | 'voice' | 'audio'
 	timerSeconds: 60,
 	problemCount: 20,
 };
@@ -103,6 +111,25 @@ export class MathabungaFlashcards extends HTMLElement {
 		this.locked = false;
 		this.lastSummary = null;
 		this.customPool = null; // Used for "Practice Missed / Tricky Facts"
+		this.voiceStatus = 'idle';
+		this.voiceError = null;
+		this.wakeLockActive = false;
+		this.lastTranscript = '';
+		this.voice = new VoiceController({
+			onTranscript: (payload) => this._handleVoiceTranscript(payload),
+			onStatusChange: (status) => {
+				this.voiceStatus = status;
+				this._updateVoiceHUD();
+			},
+			onError: (err) => {
+				this.voiceError = err;
+				this._updateVoiceHUD();
+			},
+			onWakeLockChange: (active) => {
+				this.wakeLockActive = active;
+				this._updateVoiceHUD();
+			},
+		});
 	}
 
 	async connectedCallback() {
@@ -113,6 +140,7 @@ export class MathabungaFlashcards extends HTMLElement {
 
 	disconnectedCallback() {
 		this._clearTimers();
+		this.voice.stop();
 		window.removeEventListener('keydown', this._onKeyDown);
 	}
 
@@ -173,8 +201,9 @@ export class MathabungaFlashcards extends HTMLElement {
 		}
 	};
 
-	startSession(customProblems = null) {
+	async startSession(customProblems = null) {
 		this._clearTimers();
+		this.voice.stop();
 		this.customPool = customProblems;
 
 		if (Array.isArray(customProblems) && customProblems.length > 0) {
@@ -200,14 +229,141 @@ export class MathabungaFlashcards extends HTMLElement {
 		this.correctCount = 0;
 		this.incorrectCount = 0;
 		this.locked = false;
+		this.voiceError = null;
+		this.lastTranscript = '';
 		this.sessionStartMs = performance.now();
 		this.problemStartMs = this.sessionStartMs;
 
 		this.render();
 
+		const useVoice =
+			this.options.inputMode === 'voice' ||
+			this.options.inputMode === 'audio';
+
+		if (useVoice) {
+			await this.voice.start({
+				acquireWakeLock: this.options.inputMode === 'audio',
+			});
+			this.voice.startListening();
+			if (this.options.inputMode === 'audio') {
+				await this._speakCurrentProblem();
+			}
+		}
+
 		this.timerInterval = window.setInterval(() => {
 			this._updateClockHUD();
 		}, 100);
+	}
+
+	async _speakCurrentProblem() {
+		const problem = this._currentProblem();
+		if (!problem || this.phase !== 'playing') {
+			return;
+		}
+		await this.voice.speak(problemToSpeechText(problem));
+		if (this.phase === 'playing') {
+			this.problemStartMs = performance.now();
+		}
+	}
+
+	_handleVoiceTranscript({ transcript, alternatives, isFinal }) {
+		if (this.phase !== 'playing' || this.locked) {
+			return;
+		}
+		const problem = this._currentProblem();
+		if (!problem) {
+			return;
+		}
+
+		this.lastTranscript = transcript;
+		this._updateVoiceHUD();
+
+		const command = parseVoiceCommand(transcript);
+		if (command === 'repeat') {
+			this._speakCurrentProblem();
+			return;
+		}
+		if (command === 'skip') {
+			this._recordAndAdvance(false, 'skipped', problem);
+			return;
+		}
+		if (command === 'stop') {
+			this.finishSession();
+			return;
+		}
+
+		// Accept immediately if any recognition alternative matches the exact answer
+		for (const alt of alternatives) {
+			const parsed = parseSpokenNumber(alt);
+			if (parsed !== null && parsed === problem.answer) {
+				this.input = String(parsed);
+				this._updateAnswerDisplay();
+				this._recordAndAdvance(true, String(parsed), problem);
+				return;
+			}
+		}
+
+		// For wrong answers, wait for final transcript so multi-word numbers
+		// like "twenty ... four" aren't cut off prematurely.
+		if (isFinal) {
+			const parsed = parseSpokenNumber(transcript);
+			if (parsed !== null) {
+				this.input = String(parsed);
+				this._updateAnswerDisplay();
+				this._recordAndAdvance(
+					parsed === problem.answer,
+					String(parsed),
+					problem
+				);
+			}
+		}
+	}
+
+	_recordAndAdvance(isCorrect, userAnswer, problem) {
+		if (this.locked || this.phase !== 'playing') {
+			return;
+		}
+
+		const now = performance.now();
+		const durationMs = Math.round(now - this.problemStartMs);
+
+		this.attempts.push({
+			problem,
+			userAnswer,
+			correct: isCorrect,
+			durationMs,
+		});
+
+		if (isCorrect) {
+			this.correctCount++;
+			this.streak++;
+			if (this.streak > this.bestStreak) {
+				this.bestStreak = this.streak;
+			}
+		} else {
+			this.incorrectCount++;
+			this.streak = 0;
+		}
+
+		this.locked = true;
+		this._showCardFeedback(isCorrect, problem.answer);
+
+		if (this.options.inputMode === 'audio') {
+			const spokenFeedback = isCorrect
+				? 'Correct'
+				: `The answer is ${problem.answer}`;
+			this.voice.speak(spokenFeedback, { rate: 1.1 }).then(() => {
+				if (this.phase === 'playing') {
+					this._advanceProblem();
+				}
+			});
+			return;
+		}
+
+		const delayMs = isCorrect ? 180 : 900;
+		this.feedbackTimer = window.setTimeout(() => {
+			this._advanceProblem();
+		}, delayMs);
 	}
 
 	_currentProblem() {
@@ -276,39 +432,13 @@ export class MathabungaFlashcards extends HTMLElement {
 			return;
 		}
 
-		const now = performance.now();
-		const durationMs = Math.round(now - this.problemStartMs);
-
-		this.attempts.push({
-			problem,
-			userAnswer: this.input,
-			correct: check.correct,
-			durationMs,
-		});
-
-		if (check.correct) {
-			this.correctCount++;
-			this.streak++;
-			if (this.streak > this.bestStreak) {
-				this.bestStreak = this.streak;
-			}
-		} else {
-			this.incorrectCount++;
-			this.streak = 0;
-		}
-
-		this.locked = true;
-		this._showCardFeedback(check.correct, problem.answer);
-
-		const delayMs = check.correct ? 180 : 900;
-		this.feedbackTimer = window.setTimeout(() => {
-			this._advanceProblem();
-		}, delayMs);
+		this._recordAndAdvance(check.correct, this.input, problem);
 	}
 
 	_advanceProblem() {
 		this.locked = false;
 		this.input = '';
+		this.lastTranscript = '';
 		this.currentIndex++;
 
 		const isCountDone =
@@ -324,6 +454,11 @@ export class MathabungaFlashcards extends HTMLElement {
 		this.problemStartMs = performance.now();
 		this._renderPlayingCard();
 		this._updateStatsHUD();
+		this._updateVoiceHUD();
+
+		if (this.options.inputMode === 'audio') {
+			this._speakCurrentProblem();
+		}
 	}
 
 	async finishSession() {
@@ -331,6 +466,7 @@ export class MathabungaFlashcards extends HTMLElement {
 			return;
 		}
 		this._clearTimers();
+		this.voice.stop();
 		const totalMs = Math.round(performance.now() - this.sessionStartMs);
 		this.lastSummary = summarizeSession(this.attempts, totalMs);
 		this.phase = 'summary';
@@ -351,6 +487,46 @@ export class MathabungaFlashcards extends HTMLElement {
 		}
 
 		this.render();
+	}
+
+	_updateVoiceHUD() {
+		const statusEl = this.querySelector('[data-fc-voice-status]');
+		const transcriptEl = this.querySelector('[data-fc-transcript]');
+		const wakeEl = this.querySelector('[data-fc-wakelock]');
+
+		if (statusEl) {
+			statusEl.className = 'fc-voice-pill';
+			if (this.voiceError === 'permission-denied') {
+				statusEl.textContent = '🎤 Mic blocked — use keyboard or pad';
+				statusEl.classList.add('is-error');
+			} else if (this.voiceError === 'unsupported') {
+				statusEl.textContent =
+					'🎤 Voice unsupported in this browser — use keyboard or pad';
+				statusEl.classList.add('is-error');
+			} else if (this.voiceError === 'network') {
+				statusEl.textContent =
+					'🎤 Offline or voice network error — retrying…';
+				statusEl.classList.add('is-warn');
+			} else if (this.voiceStatus === 'speaking') {
+				statusEl.textContent = '🔊 Reading problem…';
+				statusEl.classList.add('is-speaking');
+			} else if (this.voiceStatus === 'listening') {
+				statusEl.textContent = '🎤 Listening…';
+				statusEl.classList.add('is-listening');
+			} else {
+				statusEl.textContent = '🎤 Starting microphone…';
+			}
+		}
+
+		if (transcriptEl) {
+			transcriptEl.textContent = this.lastTranscript
+				? `Heard: “${this.lastTranscript}”`
+				: '\u00A0';
+		}
+
+		if (wakeEl) {
+			wakeEl.hidden = !this.wakeLockActive;
+		}
 	}
 
 	_updateClockHUD() {
@@ -472,6 +648,13 @@ export class MathabungaFlashcards extends HTMLElement {
 			this.profiles[0];
 		const hasSub = this.options.operations.includes('subtraction');
 		const isTimer = this.options.mode === 'timer';
+		const inputMode = this.options.inputMode || 'keyboard';
+		const caps = getVoiceCapabilities();
+		const voiceUnavailableNote = !caps.recognition
+			? 'Voice recognition is not supported in this browser (try Chrome, Edge, or Safari). Keyboard & pad still work.'
+			: !caps.online
+				? 'You appear to be offline — browser voice recognition may require an internet connection.'
+				: '';
 
 		const profilesOptions = this.profiles
 			.map(
@@ -622,6 +805,29 @@ export class MathabungaFlashcards extends HTMLElement {
 							</div>
 						</fieldset>
 
+						<fieldset class="ws-group">
+							<legend class="ws-legend">Input &amp; Audio</legend>
+							<div class="fc-input-modes">
+								<label class="ws-chip">
+									<input type="radio" name="inputMode" value="keyboard" ${inputMode === 'keyboard' ? 'checked' : ''} />
+									<span>⌨️ Keyboard &amp; Pad</span>
+								</label>
+								<label class="ws-chip">
+									<input type="radio" name="inputMode" value="voice" ${inputMode === 'voice' ? 'checked' : ''} ${caps.recognition ? '' : 'disabled'} />
+									<span>🎤 Voice Input</span>
+								</label>
+								<label class="ws-chip">
+									<input type="radio" name="inputMode" value="audio" ${inputMode === 'audio' ? 'checked' : ''} ${caps.recognition && caps.synthesis ? '' : 'disabled'} />
+									<span>🔊 Pure Audio (Driving)</span>
+								</label>
+							</div>
+							${
+								voiceUnavailableNote
+									? `<p class="ws-help fc-voice-note">${voiceUnavailableNote}</p>`
+									: `<p class="ws-help">Pure Audio reads problems aloud, keeps your screen awake, and listens for answers or “repeat”, “skip”, “stop”.</p>`
+							}
+						</fieldset>
+
 						<button type="submit" class="btn btn-primary fc-start-btn">
 							Start Flash Cards
 						</button>
@@ -698,12 +904,19 @@ export class MathabungaFlashcards extends HTMLElement {
 				form.querySelectorAll('input[name="operations"]:checked')
 			).map((el) => el.value);
 
+			const rawInputMode = form.elements.inputMode?.value;
+			const inputMode =
+				rawInputMode === 'voice' || rawInputMode === 'audio'
+					? rawInputMode
+					: 'keyboard';
+
 			this.options = {
 				operations: checkedOps.length > 0 ? checkedOps : ['addition'],
 				min: Math.max(0, parseInt(form.elements.min.value, 10) || 0),
 				max: Math.max(0, parseInt(form.elements.max.value, 10) || 0),
 				allowNegatives: form.elements.allowNegatives.checked,
 				mode: form.elements.mode.value === 'count' ? 'count' : 'timer',
+				inputMode,
 				timerSeconds: Math.max(
 					10,
 					Math.min(
@@ -773,9 +986,12 @@ export class MathabungaFlashcards extends HTMLElement {
 		const allowNegative =
 			this.options.allowNegatives &&
 			this.options.operations.includes('subtraction');
+		const inputMode = this.options.inputMode || 'keyboard';
+		const isPureAudio = inputMode === 'audio';
+		const useVoice = inputMode === 'voice' || isPureAudio;
 
 		this.innerHTML = `
-			<div class="fc-play-shell">
+			<div class="fc-play-shell ${isPureAudio ? 'is-pure-audio' : ''}">
 				<div class="fc-hud">
 					<div class="fc-hud-stats">
 						<span class="fc-stat fc-stat-right">✓ <strong data-fc-right>0</strong></span>
@@ -797,27 +1013,79 @@ export class MathabungaFlashcards extends HTMLElement {
 					<div class="fc-progress-fill" data-fc-progress style="width: ${isTimer ? 100 : 0}%"></div>
 				</div>
 
-				<div class="fc-stage-card" data-fc-card>
+				${
+					useVoice
+						? `
+				<div class="fc-voice-bar">
+					<span class="fc-voice-pill" data-fc-voice-status>🎤 Starting microphone…</span>
+					<span class="fc-wakelock-badge" data-fc-wakelock hidden>☀ Screen Awake</span>
+				</div>`
+						: ''
+				}
+
+				<div class="fc-stage-card ${isPureAudio ? 'is-audio-card' : ''}" data-fc-card>
 					<div class="fc-equation" data-fc-equation></div>
 					<div class="fc-answer-box" data-fc-input aria-live="polite">&nbsp;</div>
 					<div class="fc-feedback" data-fc-feedback aria-live="assertive">&nbsp;</div>
+					${
+						useVoice
+							? `<div class="fc-transcript" data-fc-transcript>&nbsp;</div>`
+							: ''
+					}
 				</div>
 
+				${
+					isPureAudio
+						? `
+				<div class="fc-audio-controls">
+					<button type="button" class="btn btn-secondary fc-audio-btn" data-fc-repeat>
+						🔁 Repeat
+					</button>
+					<button type="button" class="btn btn-secondary fc-audio-btn" data-fc-skip>
+						⏭ Skip
+					</button>
+				</div>
+				<p class="fc-tip">Speak your answer aloud, or say “repeat”, “skip”, or “stop”.</p>`
+						: `
 				<mathabunga-numpad
 					data-fc-numpad
 					${allowNegative ? 'allow-negative' : ''}
 				></mathabunga-numpad>
-
-				<p class="fc-tip">Type on your keyboard or tap the pad — answers submit automatically.</p>
+				<p class="fc-tip">${
+					useVoice
+						? 'Speak your answer aloud, or use the keyboard / pad anytime.'
+						: 'Type on your keyboard or tap the pad — answers submit automatically.'
+				}</p>`
+				}
 			</div>
 		`;
 
 		this._renderPlayingCard();
 		this._updateStatsHUD();
+		if (useVoice) {
+			this._updateVoiceHUD();
+		}
 
 		const endBtn = this.querySelector('[data-fc-end]');
 		if (endBtn) {
 			endBtn.addEventListener('click', () => this.finishSession());
+		}
+
+		const repeatBtn = this.querySelector('[data-fc-repeat]');
+		if (repeatBtn) {
+			repeatBtn.addEventListener('click', () =>
+				this._speakCurrentProblem()
+			);
+		}
+
+		const skipBtn = this.querySelector('[data-fc-skip]');
+		if (skipBtn) {
+			skipBtn.addEventListener('click', () => {
+				const problem = this._currentProblem();
+				if (problem) {
+					this._recordAndAdvance(false, 'skipped', problem);
+				}
+			});
 		}
 
 		const numpad = this.querySelector('[data-fc-numpad]');

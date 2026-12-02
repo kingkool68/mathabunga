@@ -452,3 +452,122 @@
 		min-width: 140px;
 	}
 }
+
+/* --- Voice & Pure Audio Mode (Phase 3) --- */
+.fc-input-modes {
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+
+	.ws-chip:has(input:disabled) {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+}
+
+.fc-voice-note {
+	color: #b45309;
+	font-weight: 500;
+}
+
+.fc-voice-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+.fc-voice-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.35rem 0.75rem;
+	border-radius: 999px;
+	font-size: 0.85rem;
+	font-weight: 600;
+	background: #e2e8f0;
+	color: #334155;
+
+	&.is-listening {
+		background: #dcfce7;
+		color: #166534;
+	}
+
+	&.is-speaking {
+		background: #dbeafe;
+		color: #1e40af;
+	}
+
+	&.is-warn {
+		background: #fef3c7;
+		color: #92400e;
+	}
+
+	&.is-error {
+		background: #fee2e2;
+		color: #991b1b;
+	}
+}
+
+.fc-wakelock-badge {
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: #0f766e;
+	background: #ccfbf1;
+	padding: 0.3rem 0.65rem;
+	border-radius: 999px;
+}
+
+.fc-transcript {
+	margin-top: 0.5rem;
+	font-size: 0.85rem;
+	color: var(--mb-muted);
+	min-height: 1.3em;
+	font-style: italic;
+}
+
+.fc-stage-card.is-audio-card {
+	background: #0f172a;
+	border-color: #334155;
+	color: #f8fafc;
+	padding: 2.5rem 1.5rem 1.75rem;
+
+	.fc-equation {
+		color: #f8fafc;
+	}
+
+	.fc-symbol {
+		color: #38bdf8;
+	}
+
+	.fc-answer-box {
+		color: #f8fafc;
+		border-bottom-color: #64748b;
+	}
+
+	.fc-transcript {
+		color: #94a3b8;
+	}
+
+	&.is-correct {
+		border-color: #22c55e;
+		background: #052e16;
+	}
+
+	&.is-wrong {
+		border-color: #ef4444;
+		background: #450a0a;
+	}
+}
+
+.fc-audio-controls {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 0.75rem;
+}
+
+.fc-audio-btn {
+	padding: 1.05rem 1rem;
+	font-size: 1.05rem;
+}

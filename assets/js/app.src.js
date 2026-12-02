@@ -5,6 +5,7 @@ import {
 } from './modules/math-engine.mjs';
 import './components/mathabunga-problem.mjs';
 import './components/mathabunga-worksheet.mjs';
+import './components/mathabunga-flashcards.mjs';
 
 const STORAGE_KEY = 'mathabunga:worksheet-options:v1';
 
